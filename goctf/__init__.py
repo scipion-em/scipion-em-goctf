@@ -25,6 +25,7 @@
 # **************************************************************************
 
 import pwem
+from pyworkflow import SPA
 
 from .constants import *
 
@@ -38,6 +39,7 @@ class Plugin(pwem.Plugin):
     _pathVars = [GOCTF_HOME]
     _supportedVersions = [V1_2_0]
     _url = "https://github.com/scipion-em/scipion-em-goctf"
+    _processingField = [SPA]
 
     @classmethod
     def _defineVariables(cls):
