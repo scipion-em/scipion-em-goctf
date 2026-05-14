@@ -46,11 +46,166 @@ class outputs(Enum):
 
 
 class ProtGoCTF(ProtParticles):
-    """ Geometrically-Optimized CTF determination for single particle cryo-EM
-
-    To find more information about goCTF visit:
-    https://www.lsi.umich.edu/science/centers-technologies/cryo-electron-microscopy/research/goctf
+    # the URL from "More info" doesn't work
     """
+    Performs geometrically optimized local CTF refinement for single-particle
+    cryo-EM datasets by improving defocus estimation at the particle level
+    using micrograph information and particle coordinates. The protocol is
+    designed to increase the accuracy of contrast transfer function parameters,
+    which is especially important for high-resolution reconstructions where
+    local variations in ice thickness, specimen tilt, or beam-induced effects
+    can introduce significant CTF heterogeneity across the field of view.
+    More info: https://www.lsi.umich.edu/science/centers-technologies/cryo-electron-microscopy/research/goctf
+
+    AI Generated:
+
+    goCTF Refinement (ProtGoCTF) - User Manual
+        Overview
+
+        The goCTF refinement protocol performs local contrast transfer
+        function refinement for cryo-EM single-particle datasets. Its main
+        objective is to improve the estimation of defocus and related optical
+        parameters for individual particles by incorporating geometric
+        information derived from particle positions within each micrograph.
+
+        In practical cryo-EM workflows, global CTF estimation is often
+        insufficient because local regions of the specimen may experience
+        different defocus conditions due to stage tilt, uneven ice thickness,
+        charging effects, or specimen deformation. These local variations
+        become increasingly important as reconstruction resolutions improve.
+        Refining the CTF at the particle level can therefore lead to more
+        accurate downstream alignments, better signal preservation, and higher
+        quality reconstructions.
+
+        Inputs and Biological Context
+
+        The protocol requires a set of particles with previously assigned CTF
+        information together with the corresponding micrographs. The particles
+        are assumed to already originate from a standard cryo-EM processing
+        workflow that includes particle picking, extraction, and initial CTF
+        estimation.
+
+        For biological users, this protocol is particularly useful during
+        refinement stages targeting near-atomic or atomic resolution, where
+        subtle optical inaccuracies may limit map quality. Datasets acquired
+        with specimen tilt, large fields of view, or variable ice thickness
+        often benefit substantially from local CTF refinement.
+
+        The refinement process preserves the biological identity of each
+        particle while improving the associated optical model. The resulting
+        particles can then be used in subsequent refinement or reconstruction
+        protocols with improved consistency.
+
+        Coordinate Handling and Particle Re-Centering
+
+        An optional coordinate recentering mode allows particle shifts from
+        previous alignment stages to be incorporated before refinement. This
+        feature is particularly useful when particles have undergone extensive
+        two-dimensional alignment and the original coordinates no longer
+        accurately represent the effective particle centers.
+
+        In biological terms, accurate particle positioning improves the
+        relationship between each particle and the local micrograph region
+        used for CTF determination. This can be especially relevant for small
+        particles, asymmetric complexes, or datasets with strong beam-induced
+        motion.
+
+        Downsampling and Frequency Sampling
+
+        The protocol allows downsampling of micrographs exclusively for the
+        purpose of CTF estimation. This can substantially reduce computational
+        cost while maintaining sufficient visibility of Thon rings for robust
+        fitting.
+
+        From a practical perspective, moderate downsampling is often adequate
+        for routine datasets, particularly when the original pixel size is
+        very small. However, excessive downsampling may obscure high-frequency
+        information or introduce aliasing artifacts that reduce fitting
+        quality. Users should visually verify that Thon rings remain clearly
+        distinguishable after downsampling.
+
+        The FFT box size controls the dimensions of the amplitude spectrum
+        analyzed during refinement. Larger box sizes provide better frequency
+        sampling and may improve accuracy for challenging datasets, although
+        they also increase runtime and memory usage.
+
+        Resolution Limits and Defocus Search Space
+
+        The refinement process operates within a user-defined resolution
+        interval. The low-resolution limit excludes very broad image features
+        that contribute little to accurate CTF fitting, whereas the
+        high-resolution limit determines how far into the fine structural
+        detail the refinement attempts to model the signal.
+
+        For most biological datasets, moderate high-resolution limits provide
+        stable refinement behavior. Aggressive high-resolution fitting should
+        only be attempted when the data quality supports it, since noisy
+        spectra may otherwise destabilize the refinement.
+
+        The protocol also allows explicit control of the defocus search range
+        and step size. These parameters define the optical space explored
+        during fitting. Wide search ranges are appropriate when initial CTF
+        estimates are uncertain or when specimen tilt introduces substantial
+        variation across the micrograph. Narrower ranges improve efficiency
+        when the dataset already has reliable global CTF estimates.
+
+        Per-Particle Refinement
+
+        An optional per-particle refinement stage further improves the local
+        optical model by refining each particle individually after the
+        micrograph-level analysis. This approach is particularly valuable for
+        high-resolution studies where even small defocus deviations can affect
+        the final reconstruction.
+
+        From a biological perspective, per-particle refinement is most useful
+        for large datasets acquired under heterogeneous imaging conditions or
+        for projects aiming at detailed atomic interpretation. Smaller or
+        lower-resolution datasets may obtain sufficient performance using only
+        local micrograph refinement.
+
+        Outputs and Interpretation
+
+        The protocol produces a refined set of particles in which the original
+        particle identities and metadata are preserved while the associated
+        CTF parameters are updated. These refined particles can be directly
+        used in subsequent refinement, classification, or reconstruction
+        procedures.
+
+        Improved CTF estimation often results in sharper maps, enhanced
+        high-resolution features, and better interpretability of side chains,
+        ligands, or flexible regions. Nevertheless, users should remember
+        that CTF refinement cannot compensate for poor sample quality,
+        preferred orientation, strong heterogeneity, or inaccurate particle
+        alignment.
+
+        Practical Recommendations
+
+        For routine cryo-EM processing, it is generally advisable to begin
+        with moderate FFT box sizes and conservative resolution limits.
+        Excessively aggressive fitting parameters may increase runtime without
+        improving biological interpretability.
+
+        Datasets collected with specimen tilt or visible defocus gradients
+        often benefit the most from local refinement. When pursuing
+        high-resolution reconstructions, enabling per-particle refinement is
+        usually recommended.
+
+        Users should also ensure that the provided micrographs correspond
+        exactly to the particle dataset. Mismatches between particle
+        coordinates and micrographs can compromise refinement accuracy and
+        produce biologically meaningless optical corrections.
+
+        Final Perspective
+
+        Local CTF refinement represents an important stage in modern
+        high-resolution cryo-EM processing pipelines. Rather than treating the
+        microscope optics as globally uniform, the protocol models local
+        optical variability across the specimen and individual particles.
+        Careful parameter selection, realistic resolution limits, and proper
+        coordinate handling are essential for obtaining reliable refinements
+        that improve downstream structural interpretation.
+    """
+
     _label = 'ctf refinement'
     _devStatus = BETA
     _possibleOutputs = outputs
